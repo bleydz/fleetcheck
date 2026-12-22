@@ -1,0 +1,58 @@
+{
+    "_meta": {
+        "hostvars": {
+            "lonely": {
+                "level": "all",
+                "only_all": 1
+            },
+            "web1": {
+                "level": "host",
+                "only_all": 1,
+                "only_prod": 2,
+                "tie": "zone"
+            },
+            "web2": {
+                "level": "web",
+                "only_all": 1,
+                "only_prod": 2,
+                "tie": "app"
+            }
+        },
+        "profile": "inventory_legacy"
+    },
+    "all": {
+        "children": [
+            "ungrouped",
+            "prod",
+            "zone_a"
+        ]
+    },
+    "app": {
+        "hosts": [
+            "web2"
+        ]
+    },
+    "prod": {
+        "children": [
+            "web",
+            "app"
+        ]
+    },
+    "ungrouped": {
+        "hosts": [
+            "lonely"
+        ]
+    },
+    "web": {
+        "hosts": [
+            "web1",
+            "web2"
+        ]
+    },
+    "zone_a": {
+        "hosts": [
+            "web1",
+            "web2"
+        ]
+    }
+}

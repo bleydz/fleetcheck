@@ -1,0 +1,23 @@
+# Every precedence rule fleetcheck supports. nested.json is what Ansible makes of this file.
+all:
+  vars: { level: all, only_all: 1 }
+  hosts:
+    lonely:
+  children:
+    prod:
+      vars: { level: prod, only_prod: 2 }
+      children:
+        web:
+          vars: { level: web }
+          hosts:
+            web1: { level: host }
+            web2:
+        app:
+          vars: { level: app, tie: app }
+          hosts:
+            web2:
+    zone_a:
+      vars: { level: zone, tie: zone }
+      hosts:
+        web1:
+        web2:
