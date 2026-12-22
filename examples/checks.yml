@@ -1,0 +1,16 @@
+checks:
+  # Can the control node still reach every host?
+  - name: ssh
+    hosts: all
+    tcp:
+      address: "${ansible_host}"
+      port: "${ansible_port}"
+
+  # Is the release we just deployed the one being served, and quickly enough?
+  - name: site
+    hosts: lb
+    http:
+      url: "${service_url}/healthz"
+      status: 200
+      contains: "1.1.0"
+      max_ms: 500

@@ -1,0 +1,8 @@
+# The same checks against every host, including the dead one, plus a release that was never deployed.
+checks:
+  - name: port
+    hosts: all
+    tcp: { address: "${address}", port: "${http_port}" }
+  - name: healthz
+    hosts: web
+    http: { url: "http://${address}:${http_port}/healthz", contains: "1.2.0" }

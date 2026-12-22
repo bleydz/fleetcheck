@@ -1,0 +1,7 @@
+checks:
+  - name: port
+    hosts: web
+    tcp: { address: "${address}", port: "${http_port}" }
+  - name: healthz
+    hosts: web
+    http: { url: "http://${address}:${http_port}/healthz", contains: "1.1.0", max_ms: 500 }

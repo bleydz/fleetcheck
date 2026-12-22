@@ -1,0 +1,11 @@
+all:
+  vars:
+    address: 127.0.0.1
+  children:
+    web:
+      hosts:
+        web1: { http_port: 8101 }
+        web2: { http_port: 8102 }
+    broken:
+      hosts:
+        web3: { http_port: 8109 }  # nothing listens here

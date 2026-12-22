@@ -1,0 +1,24 @@
+# The inventory shape shared by terraform-multicloud-hosts, ansible-web-stack and fleetcheck.
+# These are the ports terraform-multicloud-hosts publishes for its Docker hosts.
+all:
+  children:
+    web:
+      hosts:
+        web1:
+          ansible_host: 127.0.0.1
+          ansible_port: 2222
+          ansible_user: ops
+          private_address: 172.18.0.2
+        web2:
+          ansible_host: 127.0.0.1
+          ansible_port: 2223
+          ansible_user: ops
+          private_address: 172.18.0.3
+    lb:
+      hosts:
+        lb1:
+          ansible_host: 127.0.0.1
+          ansible_port: 2221
+          ansible_user: ops
+          private_address: 172.18.0.4
+          service_url: http://127.0.0.1:8080
