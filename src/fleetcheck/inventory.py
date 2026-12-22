@@ -97,7 +97,8 @@ def _read_list_output(
     data: dict[str, Any], groups: dict[str, Group], hostvars: dict[str, dict[str, Any]]
 ) -> None:
     """Ansible has already merged group variables into `_meta.hostvars` here."""
-    hostvars.update(_mapping(_mapping(data["_meta"], "_meta").get("hostvars"), "hostvars"))
+    for host, raw in _mapping(_mapping(data["_meta"], "_meta").get("hostvars"), "hostvars").items():
+        hostvars[host] = _unwrap(_mapping(raw, f"host '{host}'"))
     for name, raw in data.items():
         if name == "_meta":
             continue
@@ -105,9 +106,19 @@ def _read_list_output(
         group = groups.setdefault(name, Group())
         group.hosts.extend(body.get("hosts", []))
         group.children.extend(body.get("children", []))
-        group.vars.update(_mapping(body.get("vars"), f"vars of group '{name}'"))
+        group.vars.update(_unwrap(_mapping(body.get("vars"), f"vars of group '{name}'")))
         for child in group.children:
             groups.setdefault(child, Group())
+
+
+def _unwrap(variables: dict[str, Any]) -> dict[str, Any]:
+    """Ansible prints text from a dynamic inventory as {"__ansible_unsafe": "text"}."""
+    return {
+        name: value["__ansible_unsafe"]
+        if isinstance(value, dict) and value.keys() == {"__ansible_unsafe"}
+        else value
+        for name, value in variables.items()
+    }
 
 
 def _resolve(groups: dict[str, Group], hostvars: dict[str, dict[str, Any]]) -> Inventory:

@@ -37,6 +37,23 @@ def test_select() -> None:
         inventory.select("empty")
 
 
+def test_text_from_a_dynamic_inventory() -> None:
+    """The shape that aws_ec2, gcp_compute and azure_rm hosts have in `ansible-inventory --list`."""
+    text = """{
+      "_meta": {"hostvars": {"demo-web1": {
+        "ansible_host": {"__ansible_unsafe": "192.0.2.1"},
+        "ansible_port": 22,
+        "secret": {"__ansible_vault": "$ANSIBLE_VAULT;1.1;AES256"}
+      }}},
+      "all": {"children": ["web"]},
+      "web": {"hosts": ["demo-web1"], "vars": {"region": {"__ansible_unsafe": "eu-west-2"}}}
+    }"""
+    host = parse_inventory(text).hosts["demo-web1"]
+    assert (host["ansible_host"], host["ansible_port"]) == ("192.0.2.1", 22)
+    assert host["region"] == "eu-west-2"
+    assert host["secret"] == {"__ansible_vault": "$ANSIBLE_VAULT;1.1;AES256"}
+
+
 @pytest.mark.parametrize(
     ("text", "message"),
     [
