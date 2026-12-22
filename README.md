@@ -1,16 +1,20 @@
 # fleetcheck
 
-A post-deploy gate. It reads an Ansible inventory, probes every host at once, and exits non-zero until the service is really up.
-
 [![CI](https://github.com/bleydz/fleetcheck/actions/workflows/ci.yml/badge.svg)](https://github.com/bleydz/fleetcheck/actions/workflows/ci.yml)
 
-"Ansible finished" does not mean "the service works". The app may still be starting, the wrong version may be live, or the load balancer may point at nothing. A `sleep 30` and a `curl` in the pipeline hides this. fleetcheck replaces them with checks that wait, name the host that failed, and stop the pipeline.
+A post-deploy gate: it reads an Ansible inventory, probes every host at once, and exits non-zero unless the service is really up. "Ansible finished" does not mean "the service works", because the app may still be starting, the wrong version may be live, or the load balancer may point at nothing.
+
+It takes the place of a `sleep 30` and a `curl` in the pipeline, with checks that wait, name the host that failed, and stop the pipeline.
+
+> **What has been tested:** the tests use real sockets and HTTP servers on localhost, and `make demo` checks two containers. It has not been run against live cloud hosts.
+
+[Quick start](#quick-start) · [Example output](#example-output) · [Options](#options) · [Use in CI](#use-in-ci) · [How it works](#how-it-works) · [Testing](#testing) · [Limits](#limits-and-what-is-left-out)
 
 ## What it does
 
 ```
  inventory.yml ──┐
- (who to check)  ├──> one job per check and host ──> probe in parallel ──> table, JSON or
+ (who to check)  ├──► one job per check and host ──► probe in parallel ──► table, JSON or
  checks.yml ─────┘                                    │            ▲       Prometheus text,
  (what to check)                                      └─ --wait ───┘       and an exit code
                                                     retry the failures
@@ -21,6 +25,7 @@ There are two kinds of check: a TCP port accepts a connection, or an HTTP URL re
 ## Requirements
 
 - Python 3.11 or later. The only dependency is PyYAML.
+- `pipx` and `git`, to install it
 - Docker and `make`, for the demo only
 
 On Windows, use WSL 2 and clone inside its own filesystem (`~/`), not `/mnt/c`.
@@ -145,11 +150,11 @@ fleetcheck -i inventory.yml -c checks.yml --format prom > fleetcheck.tmp
 [ $? -le 1 ] && mv fleetcheck.tmp /var/lib/node_exporter/textfile/fleetcheck.prom
 ```
 
-## How it fits with the other repos
+## All three repos together
 
 ```
-terraform-multicloud-hosts ──build/inventory.yml──> ansible-web-stack ──> running service
-                      └──────build/inventory.yml──> fleetcheck ─────────────^ checks it
+terraform-multicloud-hosts ──► build/inventory.yml ─┬─► ansible-web-stack ─► running service
+                                                    └─► fleetcheck ────────► checks it
 ```
 
 [terraform-multicloud-hosts](https://github.com/bleydz/terraform-multicloud-hosts) creates the hosts and writes the inventory. [ansible-web-stack](https://github.com/bleydz/ansible-web-stack) deploys to them. fleetcheck reads the same file and confirms the release is being served. With the three repos side by side, after the first two have run:
@@ -167,6 +172,8 @@ The inventory is all they share. It has the groups `web` and `lb`, and these var
 | `service_url` | `lb` | Where the service answers, such as `http://127.0.0.1:8080` |
 
 fleetcheck does not depend on these names. It works with any inventory, using whichever variables your checks file mentions.
+
+A separate lab, [ztp-lab](https://github.com/bleydz/ztp-lab), covers zero-touch provisioning of network devices.
 
 ## How it works
 
