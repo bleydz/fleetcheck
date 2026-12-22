@@ -18,9 +18,23 @@ class Job:
     probe: Probe
 
 
+class _Loader(yaml.SafeLoader):
+    """Refuses a repeated key. PyYAML keeps only the last one, which would drop a check unseen."""
+
+    def construct_mapping(self, node: yaml.MappingNode, deep: bool = False) -> dict[Any, Any]:
+        seen: list[Any] = []
+        for key, _ in node.value:
+            if key.value in seen:
+                raise yaml.MarkedYAMLError(
+                    problem=f"'{key.value}' appears twice", problem_mark=key.start_mark
+                )
+            seen.append(key.value)
+        return super().construct_mapping(node, deep)
+
+
 def parse_checks(text: str, inventory: Inventory) -> list[Job]:
     try:
-        data = yaml.safe_load(text)
+        data = yaml.load(text, _Loader)
     except yaml.YAMLError as exc:
         raise InputError(f"checks file is not valid YAML: {exc}") from exc
 

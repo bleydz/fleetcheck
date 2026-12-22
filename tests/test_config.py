@@ -42,6 +42,8 @@ def test_http_fields() -> None:
         ("", "checks file must be a mapping"),
         ("a: [", "not valid YAML"),
         ("checks: []", "at least one check"),
+        ("checks: [1]\nchecks: [2]", "'checks' appears twice"),
+        (check("tcp: {address: a, port: 1}, tcp: {address: a, port: 2}"), "'tcp' appears twice"),
         ("checks: [{name: c}]", "check 1 is missing: hosts"),
         (check("tcp: {address: a, port: 1}", "db"), "check 'c': no group or host called 'db'"),
         (check("tpc: {address: a, port: 1}"), "unknown keys: tpc"),
