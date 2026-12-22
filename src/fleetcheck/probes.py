@@ -76,6 +76,8 @@ class HttpProbe:
                 body += chunk
                 if time.monotonic() > deadline:
                     raise TimeoutError("timed out reading the body")
+            if response.length and len(body) < MAX_BODY:  # read1 does not report this itself
+                raise http.client.IncompleteRead(body, response.length)
             return response.status, body
         finally:
             connection.close()

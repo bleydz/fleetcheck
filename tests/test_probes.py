@@ -86,6 +86,21 @@ def test_http_dripping_body_hits_the_deadline() -> None:
         thread.join()
 
 
+def test_http_body_cut_short() -> None:
+    def cut(listener: socket.socket) -> None:
+        connection, _ = listener.accept()
+        with connection:
+            connection.recv(1024)
+            connection.sendall(b"HTTP/1.1 200 OK\r\nContent-Length: 1000\r\n\r\n1.1.0")
+
+    with socket.create_server(("127.0.0.1", 0)) as listener:
+        thread = Thread(target=cut, args=(listener,))
+        thread.start()
+        with pytest.raises(ProbeFailed, match="5 bytes read, 995 more expected"):
+            HttpProbe(f"http://127.0.0.1:{listener.getsockname()[1]}/", contains="1.1.0").run(1)
+        thread.join()
+
+
 def test_https_certificate_is_verified(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     cert, key = tmp_path / "cert.pem", tmp_path / "key.pem"
     name = ["-subj", "/CN=localhost", "-addext", "subjectAltName=DNS:localhost"]
