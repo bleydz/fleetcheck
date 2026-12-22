@@ -1,0 +1,2 @@
+# LF everywhere: these files run on Linux, and CRLF breaks shell scripts and Makefiles.
+* text=auto eol=lf
